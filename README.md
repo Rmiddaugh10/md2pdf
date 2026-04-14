@@ -24,14 +24,6 @@ MD2PDF is a desktop application that simplifies the process of converting Markdo
 
 ## Installation
 
-### Download Pre-built Binaries
-
-Pre-built binaries for Windows, macOS, and Linux are available on the [Releases](https://github.com/Rmiddaugh10/md2pdf/releases) page.
-
-- **Windows**: Download and run the `.exe` installer
-- **macOS**: Download the `.dmg` file, open it, and drag the application to your Applications folder
-- **Linux**: Download the `.AppImage` or `.deb` package depending on your distribution
-
 ### Build from Source
 
 #### Prerequisites
@@ -43,7 +35,7 @@ Pre-built binaries for Windows, macOS, and Linux are available on the [Releases]
 
 1. Clone the repository:
    ```
-   git clone https://github.com/yourusername/md2pdf.git
+   git clone https://github.com/Rmiddaugh10/md2pdf.git
    cd md2pdf
    ```
 
