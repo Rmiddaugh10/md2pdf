@@ -1,6 +1,6 @@
 {
   "name": "md2pdf",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "An open source markdown to PDF converter with support for multiple markdown flavors",
   "main": "src/index.js",
   "scripts": {
@@ -19,7 +19,7 @@
     "converter",
     "opensource"
   ],
-  "author": "Your Name",
+  "author": "Robert Middaugh",
   "license": "MIT",
   "dependencies": {
     "codemirror": "^5.65.14",
