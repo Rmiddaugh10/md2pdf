@@ -107,16 +107,20 @@ md2pdf/
 │   │   └── custom.js             # Custom flavor parser
 │   ├── renderer/
 │   │   ├── index.js              # Renderer factory
-│   │   └── pdfRenderer.js        # PDF rendering logic
+│   │   ├── pdfRenderer.js        # PDF rendering logic (injectable generator)
+│   │   ├── pdfRenderer.test.js   # PDF renderer unit tests
+│   │   ├── electronPdf.js        # Electron/Chromium PDF adapter (printToPDF)
+│   │   └── electronPdf.test.js   # PDF adapter unit tests
 │   └── ui/
 │       ├── index.js              # UI initialization
-│       ├── components/           # UI components
 │       └── styles/               # CSS styles
 ├── public/
 │   ├── index.html                # Main HTML file
-│   └── assets/                   # Images, icons, etc.
+│   ├── about.html                # About page
+│   └── assets/                   # Images, icons, scripts, etc.
 ├── build/
 │   └── icons/                    # Application icons
+├── .npmrc                        # npm configuration (registry, audit level)
 ├── package.json                  # Dependencies and scripts
 ├── README.md                     # Project documentation
 └── LICENSE                       # MIT License
@@ -152,6 +156,24 @@ npm test
 1. Create a new renderer in `src/renderer/`
 2. Update the renderer factory in `src/renderer/index.js`
 
+### Replacing the PDF Generation Backend
+
+PDF generation is decoupled from the renderer: `PDFRenderer` calls an injected
+`generatePdf(html, options)` function, defaulting to the Electron/Chromium
+adapter in `src/renderer/electronPdf.js`. That adapter renders the HTML in a
+hidden `BrowserWindow` and exports the result via `webContents.printToPDF`
+(no third-party PDF engine like puppeteer is bundled).
+
+To use a different backend, pass your own generator when constructing the
+renderer:
+
+```js
+const renderer = new PDFRenderer({}, { generatePdf: myCustomGenerator });
+```
+
+The generator receives the fully styled HTML string plus the merged renderer
+options and must return a PDF `Buffer`.
+
 ## Roadmap
 
 Future enhancements planned for MD2PDF:
@@ -176,9 +198,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - [marked](https://github.com/markedjs/marked) - Markdown parser
 - [highlight.js](https://github.com/highlightjs/highlight.js) - Syntax highlighting
-- [html-pdf-node](https://github.com/mrafiqk/html-pdf-node) - HTML to PDF conversion
+- [Electron](https://www.electronjs.org/) - Framework for building desktop applications, including HTML to PDF rendering via `webContents.printToPDF`
 - [CodeMirror](https://codemirror.net/) - Text editor implementation
-- [Electron](https://www.electronjs.org/) - Framework for building desktop applications
 
 ---
 
