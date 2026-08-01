@@ -1,12 +1,16 @@
 // PDF Renderer implementation
-// Converts HTML to PDF using html-pdf-node library
+// Converts HTML to PDF using Electron's bundled Chromium (webContents.printToPDF).
+//
+// The PDF generation function is injected so the renderer is decoupled from the
+// Electron runtime and unit-testable. The default generator lives in
+// ./electronPdf and lazy-requires `electron` only when actually invoked.
 
 const fs = require('fs');
 const path = require('path');
-const htmlPdf = require('html-pdf-node');
+const { generatePdf: defaultGeneratePdf } = require('./electronPdf');
 
 class PDFRenderer {
-  constructor(options = {}) {
+  constructor(options = {}, deps = {}) {
     // Default PDF options
     this.options = {
       format: 'A4',
@@ -22,6 +26,9 @@ class PDFRenderer {
       ...options
     };
     
+    // Injectable PDF generator (defaults to the Electron-based adapter)
+    this.generatePdf = deps.generatePdf || defaultGeneratePdf;
+
     // Initialize default CSS
     this.updateDefaultCss();
   }
@@ -159,11 +166,8 @@ class PDFRenderer {
       // Add default styling to the HTML
       const styledHtml = this.addDefaultStyling(html);
       
-      // Create file object for html-pdf-node
-      const file = { content: styledHtml };
-      
-      // Generate PDF
-      const buffer = await htmlPdf.generatePdf(file, options);
+      // Generate PDF via the injected generator (Electron printToPDF by default)
+      const buffer = await this.generatePdf(styledHtml, options);
       
       // Ensure the output directory exists
       const outputDir = path.dirname(outputPath);
